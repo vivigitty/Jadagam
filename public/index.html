@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Jadhaga Porutham · பத்துப் பொருத்தம்</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Noto+Sans+Tamil:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="masthead">
+    <div class="kolam" aria-hidden="true"></div>
+    <p class="eyebrow">பத்துப் பொருத்தம்</p>
+    <h1>Jadhaga Porutham</h1>
+    <p class="sub">Tamil marriage matching from each person's birth star and Moon sign</p>
+    <button type="button" class="btn ghost settings-btn" id="openSettings">⚙ AI settings</button>
+  </header>
+
+  <dialog id="settingsDlg" aria-labelledby="settingsTitle">
+    <form method="dialog" id="settingsForm">
+      <h2 id="settingsTitle">AI settings</h2>
+      <p class="hint">Used only for <strong>Upload jadhagam</strong>. Birth details and star &amp; pada need no AI.</p>
+      <fieldset class="providers">
+        <legend class="label">Provider</legend>
+        <label class="prov"><input type="radio" name="provider" value="claude" /><span><strong>Claude</strong><small>Anthropic · paid API</small></span></label>
+        <label class="prov"><input type="radio" name="provider" value="gemini" /><span><strong>Gemini</strong><small>Google · free tier available</small></span></label>
+        <label class="prov"><input type="radio" name="provider" value="openai" /><span><strong>OpenAI</strong><small>GPT · paid API</small></span></label>
+      </fieldset>
+      <label class="field">
+        <span>API key <em class="keystate" id="keyState"></em></span>
+        <input type="password" id="keyInput" autocomplete="off" spellcheck="false" />
+      </label>
+      <p class="hint" id="keyHelp"></p>
+      <label class="field">
+        <span>Model</span>
+        <div class="row-inline">
+          <input type="text" id="modelInput" list="modelList" autocomplete="off" spellcheck="false" placeholder="Load the list or type a model id" />
+          <button type="button" class="btn small" id="loadModels">Load models</button>
+        </div>
+        <datalist id="modelList"></datalist>
+      </label>
+      <p class="status" id="settingsStatus" role="status"></p>
+      <div class="dlg-actions">
+        <button type="button" class="linkish" id="removeKey">Remove saved key</button>
+        <span></span>
+        <button value="cancel" class="btn ghost" formnovalidate>Cancel</button>
+        <button type="button" class="btn primary small-primary" id="saveSettings">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <main>
+    <section class="pair">
+      <article class="card" id="profileCard">
+        <div class="card-head">
+          <div>
+            <p class="label">Default profile</p>
+            <h2 id="profileTitle">Our profile</h2>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Profile is the">
+            <button type="button" data-role="bride" role="radio">Bride · பெண்</button>
+            <button type="button" data-role="groom" role="radio">Groom · ஆண்</button>
+          </div>
+        </div>
+        <div class="person" id="profilePerson"></div>
+        <div class="card-foot">
+          <span class="saved" id="savedState"></span>
+          <button type="button" class="btn ghost" id="saveProfile">Save as default</button>
+        </div>
+      </article>
+
+      <div class="joiner" aria-hidden="true"><span>♥</span></div>
+
+      <article class="card" id="matchCard">
+        <div class="card-head">
+          <div>
+            <p class="label">Profile to match</p>
+            <h2 id="matchTitle">Groom</h2>
+          </div>
+        </div>
+        <div class="person" id="matchPerson"></div>
+      </article>
+    </section>
+
+    <div class="compare-bar">
+      <button type="button" class="btn primary" id="compareBtn">Compare</button>
+      <p class="err" id="compareErr" role="alert"></p>
+    </div>
+
+    <section id="results" class="results" hidden></section>
+  </main>
+
+  <footer>
+    Scoring follows <code>patthu_porutham_rules.md</code> (sources J: <em>Jothidam</em>, K: <em>Kudumba Jothidam</em>).
+    Star and sign are computed with the Lahiri ayanamsa. This is a guide; consult your family astrologer.
+  </footer>
+
+  <template id="personTpl">
+    <label class="field name-field"><span>Name</span><input type="text" data-f="name" placeholder="Optional" /></label>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="birth">Birth details</button>
+      <button type="button" role="tab" data-tab="upload">Upload jadhagam</button>
+      <button type="button" role="tab" data-tab="manual">Star &amp; pada</button>
+    </div>
+
+    <div class="tab-panel" data-panel="birth">
+      <div class="grid2">
+        <label class="field"><span>Date of birth</span><input type="date" data-f="date" /></label>
+        <label class="field"><span>Time of birth</span><input type="time" data-f="time" /></label>
+      </div>
+      <label class="field place">
+        <span>Place of birth</span>
+        <input type="text" data-f="place" placeholder="Start typing a town or city" autocomplete="off" />
+        <ul class="suggest" hidden></ul>
+      </label>
+      <p class="hint" data-f="placeInfo"></p>
+      <button type="button" class="btn small" data-act="calc">Calculate star</button>
+    </div>
+
+    <div class="tab-panel" data-panel="upload" hidden>
+      <label class="drop">
+        <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" data-f="file" />
+        <span class="drop-text"><strong>Choose a jadhagam</strong> photo or PDF<br /><small>JPG, PNG, WEBP or PDF</small></span>
+        <img alt="" class="preview" hidden />
+      </label>
+      <button type="button" class="btn small" data-act="read" disabled>Read jadhagam</button>
+      <p class="hint">The star, pada and birth details are read by <span class="ai-name">the AI model</span> (<a href="#" class="open-settings">change</a>). Check them below before comparing.</p>
+    </div>
+
+    <div class="tab-panel" data-panel="manual" hidden>
+      <p class="hint">If you already know the birth star, pick it below.</p>
+    </div>
+
+    <p class="status" data-f="status" role="status"></p>
+
+    <div class="resolved">
+      <p class="label">Birth star used for matching</p>
+      <div class="grid3">
+        <label class="field"><span>Nakshatram</span><select data-f="star"></select></label>
+        <label class="field"><span>Padam</span><select data-f="pada"></select></label>
+        <div class="field"><span>Rasi (Moon sign)</span><output data-f="rasi">—</output></div>
+      </div>
+      <div class="chart-extra" data-f="extra"></div>
+    </div>
+  </template>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
