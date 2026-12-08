@@ -9,6 +9,18 @@ users:
     version: 0
     createdAt: 2026-12-08T09:13:03.049Z
     lastLogin: 2026-12-08T09:31:21.715Z
+    profile:
+      role: bride
+      name: ""
+      star: 11
+      pada: 3
+      method: birth
+      birth:
+        date: ""
+        time: ""
+        place: null
+      chart: null
+      updatedAt: 2026-12-08T09:42:34.314Z
   - email: vivekemail0@gmail.com
     name: vivtest
     role: user
