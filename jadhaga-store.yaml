@@ -29,3 +29,10 @@ users:
     codeHash: 4e5365b9cb677a7beab99320803feff3:1cfc2c6cef7098db5675270654f5cbfbfdbda718423984606c4386cc198c083c
     createdAt: 2026-12-08T09:37:42.120Z
     lastLogin: 2026-12-08T09:38:34.325Z
+  - email: prakashkailasam011969@gmail.com
+    name: Prakash
+    role: user
+    active: true
+    version: 0
+    codeHash: b1764f1530a6c43f2e0754cc97fe064a:858089b8a1611a39ef43069796c7e3a7d78a523b0e3e9162ec9c09d886a4d2d6
+    createdAt: 2026-12-08T15:45:19.787Z
