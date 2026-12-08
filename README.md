@@ -31,6 +31,7 @@ ADMIN_EMAIL=you@example.com npm start
 | Variable | What it does |
 |---|---|
 | `ADMIN_EMAIL` | **Required.** The admin's email. |
+| `BREVO_API_KEY`, `MAIL_FROM` | Sending codes by email through [Brevo](https://www.brevo.com) (free, 300 emails a day). `MAIL_FROM` must be a sender address verified in Brevo. Use this on hosts that block SMTP, such as Render's free plan. |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Sending codes by email. For Gmail: `smtp.gmail.com`, port `587`, your address, and an [app password](https://myaccount.google.com/apppasswords). `SMTP_SECURE=true` forces TLS (default: on for port 465). |
 | `APP_URL` | The link put in emails, e.g. `https://jadhagam.onrender.com`. |
 | `DATA_DIR` | Folder for `store.yaml` (default `data/`). |
@@ -51,6 +52,8 @@ Free hosts (e.g. a Render free web service: build `npm install`, start `npm star
 3. Set `STORE_GITHUB_REPO=you/jadhagam-data` and `STORE_GITHUB_TOKEN=<token>` on the host.
 
 The app reads the file when it starts and commits it back on every change. Run only one copy of the app at a time.
+
+Render's free plan blocks outgoing SMTP, so send email with `BREVO_API_KEY` there. `render.yaml` sets up the service; Render asks for the secret values when you create it. A free service sleeps after 15 minutes without visits and takes about a minute to wake.
 
 ## How it works
 

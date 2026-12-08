@@ -93,9 +93,22 @@ export function readSession(req, secret) {
 
 // ---------- email ----------
 let transport;
-export const smtpOn = () => !!process.env.SMTP_HOST;
+// Two ways to send: Brevo's HTTP API (BREVO_API_KEY; works on hosts that block SMTP, like Render's
+// free plan) or plain SMTP (SMTP_HOST).
+const brevoOn = () => !!process.env.BREVO_API_KEY;
+export const smtpOn = () => brevoOn() || !!process.env.SMTP_HOST;
+const fromAddress = () => process.env.MAIL_FROM || process.env.SMTP_FROM || process.env.SMTP_USER || '';
+
+async function sendBrevo(to, subject, text) {
+  const r = await fetch('https://api.brevo.com/v3/smtp/email', {
+    method: 'POST',
+    headers: { 'api-key': process.env.BREVO_API_KEY, 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify({ sender: { email: fromAddress(), name: 'Jadhaga Porutham' }, to: [{ email: to }], subject, textContent: text }),
+  });
+  if (!r.ok) throw new Error(`Brevo ${r.status}: ${(await r.text()).slice(0, 200)}`);
+}
 async function mailer() {
-  if (!smtpOn()) return null;
+  if (!process.env.SMTP_HOST) return null;
   if (!transport) {
     const { default: nodemailer } = await import('nodemailer');
     const port = Number(process.env.SMTP_PORT) || 587;
@@ -110,13 +123,13 @@ async function mailer() {
 
 /** Send an email. Returns { emailed: true } or { emailed: false, reason }. */
 export async function sendMail(to, subject, text) {
-  const t = await mailer();
-  if (!t) return { emailed: false, reason: 'Email (SMTP) is not set up on the server.' };
+  if (!smtpOn()) return { emailed: false, reason: 'Email is not set up on the server.' };
   try {
-    await t.sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER, to, subject, text });
+    if (brevoOn()) await sendBrevo(to, subject, text);
+    else await (await mailer()).sendMail({ from: fromAddress(), to, subject, text });
     return { emailed: true };
   } catch (e) {
-    console.error('SMTP send failed:', e.message);
+    console.error('Email send failed:', e.message);
     return { emailed: false, reason: `The email could not be sent (${e.message}).` };
   }
 }
