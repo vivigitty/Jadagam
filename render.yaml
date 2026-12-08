@@ -4,6 +4,7 @@ services:
     name: jadhagam
     runtime: node
     plan: free
+    branch: main
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /
@@ -14,8 +15,11 @@ services:
         sync: false
       - key: APP_URL
         sync: false
+      # The YAML store lives on the "data" branch of this repo, so saving it does not trigger a deploy.
       - key: STORE_GITHUB_REPO
-        sync: false
+        value: vivigitty/Jadagam
+      - key: STORE_GITHUB_BRANCH
+        value: data
       - key: STORE_GITHUB_TOKEN
         sync: false
       - key: BREVO_API_KEY

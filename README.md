@@ -47,9 +47,9 @@ Everything is in one small YAML file, `data/store.yaml`: the people, their defau
 
 Free hosts (e.g. a Render free web service: build `npm install`, start `npm start`) wipe their disk on every restart, which would delete `store.yaml`. To keep it, store the file in a private GitHub repo:
 
-1. Create a private repo, e.g. `you/jadhagam-data`.
-2. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to that repo, with **Contents: Read and write**.
-3. Set `STORE_GITHUB_REPO=you/jadhagam-data` and `STORE_GITHUB_TOKEN=<token>` on the host.
+1. Keep the repo **private**. The store holds people's emails and profiles.
+2. The file goes on a separate `data` branch (`STORE_GITHUB_BRANCH=data`), so saving it does not redeploy the app from `main`.
+3. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) limited to this repo, with **Contents: Read and write**, and set it as `STORE_GITHUB_TOKEN` on the host. `render.yaml` already sets `STORE_GITHUB_REPO` and `STORE_GITHUB_BRANCH`.
 
 The app reads the file when it starts and commits it back on every change. Run only one copy of the app at a time.
 
