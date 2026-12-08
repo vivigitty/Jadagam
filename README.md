@@ -14,9 +14,15 @@ Reading uploaded jadhagam photos or PDFs needs a vision AI model. Open **⚙ AI 
 
 After each upload the app shows the model used and the input and output tokens it consumed. Photos are shrunk to 1600px on the long edge before sending, which cuts tokens.
 
+## Hosting
+
+The app keeps nothing on the server: the default profile lives in each visitor's browser, and an uploaded Excel list is processed in memory and returned as a download. It runs on any Node host, for example a free Render web service (build `npm install`, start `npm start`).
+
+Anyone with the link can use a hosted copy. To offer jadhagam upload there, set the provider's key as an environment variable (e.g. `GEMINI_API_KEY`) and `LOCK_SETTINGS=1`, which hides AI settings so visitors cannot change them. Visitors' uploads are then billed to that key. Without a key, upload is unavailable but everything else works.
+
 ## How it works
 
-- **Default profile** (bride or groom) is saved to `data/profile.json` with "Save as default".
+- **Default profile** (bride or groom) is saved in your browser with "Save as default". The server stores no profiles or results.
 - Each person can be entered three ways. All three end in a star and pada, which you can check and edit:
   - **Birth details:** date, time and place. The place lookup uses Open-Meteo geocoding, which also gives the time zone, including historical offsets. The Moon's position comes from `astronomy-engine`, converted to sidereal with the Lahiri ayanamsa. This also gives the Lagnam and an indicative Chevvai dosham check.
   - **Upload jadhagam:** an image or PDF, read by the AI provider you chose in settings, with a fixed JSON output format (`src/extract.js`).

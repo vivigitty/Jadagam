@@ -9,7 +9,6 @@ import { extractJadhagam, listModels, PROVIDERS } from './src/extract.js';
 import { runBatch } from './src/batch.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const PROFILE_FILE = path.join(here, 'data', 'profile.json');
 const PORT = Number(process.env.PORT) || 3000;
 
 const app = express();
@@ -70,6 +69,7 @@ const keyFor = (s, provider) => s.keys[provider] || process.env[PROVIDERS[provid
 app.get('/api/settings', wrap(async (req, res) => {
   const s = await readSettings();
   res.json({
+    locked: LOCKED,
     provider: s.provider,
     models: s.models,
     providers: Object.fromEntries(Object.entries(PROVIDERS).map(([k, p]) => {
@@ -79,7 +79,11 @@ app.get('/api/settings', wrap(async (req, res) => {
   });
 }));
 
+// On a public host set LOCK_SETTINGS=1 and give the key as an env var, so visitors cannot change it.
+const LOCKED = process.env.LOCK_SETTINGS === '1';
+
 app.put('/api/settings', wrap(async (req, res) => {
+  if (LOCKED) throw new Error('AI settings are locked on this server.');
   const { provider, models = {}, keys = {} } = req.body || {};
   if (!PROVIDERS[provider]) throw new Error('Unknown provider.');
   const s = await readSettings();
@@ -95,6 +99,7 @@ app.put('/api/settings', wrap(async (req, res) => {
 }));
 
 app.post('/api/models', wrap(async (req, res) => {
+  if (LOCKED) throw new Error('AI settings are locked on this server.');
   const { provider, key } = req.body || {};
   if (!PROVIDERS[provider]) throw new Error('Unknown provider.');
   const s = await readSettings();
@@ -108,20 +113,6 @@ app.post('/api/extract', wrap(async (req, res) => {
   if (!ok.includes(mediaType)) throw new Error('Upload a JPG, PNG, WEBP or PDF.');
   const s = await readSettings();
   res.json(await extractJadhagam({ provider: s.provider, model: s.models[s.provider], key: keyFor(s, s.provider) }, data, mediaType));
-}));
-
-app.get('/api/profile', wrap(async (req, res) => {
-  try { res.json(JSON.parse(await fs.readFile(PROFILE_FILE, 'utf8'))); }
-  catch { res.json(null); }
-}));
-
-app.put('/api/profile', wrap(async (req, res) => {
-  const p = req.body;
-  if (!p || !['bride', 'groom'].includes(p.role)) throw new Error('Profile role must be bride or groom.');
-  if (!(p.star >= 1 && p.star <= 27 && p.pada >= 1 && p.pada <= 4)) throw new Error('Profile needs a star and pada.');
-  await fs.mkdir(path.dirname(PROFILE_FILE), { recursive: true });
-  await fs.writeFile(PROFILE_FILE, JSON.stringify({ ...p, updatedAt: new Date().toISOString() }, null, 2));
-  res.json({ ok: true });
 }));
 
 app.post('/api/match', wrap(async (req, res) => {

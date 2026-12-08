@@ -67,6 +67,8 @@ function initSettings() {
 
   async function load() {
     S = await api('/api/settings');
+    $('#openSettings').hidden = !!S.locked;
+    document.querySelectorAll('.open-settings').forEach((a) => { a.hidden = !!S.locked; });
     updateLabels();
   }
 
@@ -450,7 +452,9 @@ async function init() {
 
   document.querySelectorAll('[data-role]').forEach((b) => b.addEventListener('click', () => setRole(b.dataset.role)));
   initBatch(profile);
-  const saved = await api('/api/profile');
+  // The default profile is kept in this browser only; the server stores nothing.
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('jp-profile') || 'null'); } catch { /* ignore */ }
   setRole(saved?.role || 'bride');
   if (saved) {
     profile.set(saved);
@@ -460,7 +464,7 @@ async function init() {
   $('#saveProfile').addEventListener('click', async () => {
     try {
       const p = profile.validate('Default profile');
-      await api('/api/profile', { method: 'PUT', body: JSON.stringify({ ...p, role }) });
+      localStorage.setItem('jp-profile', JSON.stringify({ ...p, role, updatedAt: new Date().toISOString() }));
       $('#savedState').textContent = 'Saved just now';
       $('#compareErr').textContent = '';
     } catch (e) { $('#compareErr').textContent = e.message; }
