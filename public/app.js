@@ -2,9 +2,11 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const api = async (url, opts = {}) => {
   const r = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || `Request failed (${r.status})`);
+  if (r.status === 401 && !url.startsWith('/api/login') && ME) { location.reload(); throw new Error('Signed out.'); }
+  if (!r.ok) throw Object.assign(new Error(j.error || `Request failed (${r.status})`), { status: r.status });
   return j;
 };
+let ME = null; // the signed-in person
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmtScore = (x) => (x === 0.5 ? '½' : Number.isInteger(x) ? String(x) : `${Math.floor(x)}½`);
 
@@ -444,7 +446,105 @@ function initBatch(profile) {
   });
 }
 
+// ---------- sign in ----------
+function showLogin() {
+  $('#login').hidden = false;
+  const st = (m, k = '') => { const e = $('#loginStatus'); e.textContent = m; e.className = `status ${k}`; };
+  let email = '';
+  $('#loginEmailForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    email = $('#loginEmail').value.trim();
+    st('…');
+    try {
+      const r = await api('/api/login/start', { method: 'POST', body: JSON.stringify({ email }) });
+      $('#loginCodeHint').textContent = r.emailed ? `We emailed a sign-in code to ${email}. It works for 10 minutes.`
+        : r.note || `Enter the login code you were given for ${email}.`;
+      $('#loginEmailForm').hidden = true; $('#loginCodeForm').hidden = false; $('#loginCode').value = ''; $('#loginCode').focus();
+      st('');
+    } catch (err) { st(err.message, 'bad'); }
+  });
+  $('#loginCodeForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    st('Signing in…');
+    try {
+      await api('/api/login', { method: 'POST', body: JSON.stringify({ email, code: $('#loginCode').value }) });
+      location.reload();
+    } catch (err) { st(err.message, 'bad'); }
+  });
+  $('#loginBack').addEventListener('click', () => { $('#loginEmailForm').hidden = false; $('#loginCodeForm').hidden = true; st(''); });
+  $('#loginEmail').focus();
+}
+
+// ---------- admin: people ----------
+function initPeople() {
+  const dlg = $('#peopleDlg');
+  const st = (m, k = '') => { const e = $('#peopleStatus'); e.textContent = m; e.className = `status ${k}`; };
+  const when = (t) => (t ? new Date(t).toLocaleString() : '—');
+  const showCode = (email, r) => {
+    const box = $('#codeBox');
+    box.innerHTML = `Login code for <b>${esc(email)}</b>:<br /><code>${esc(r.code)}</code><button type="button" class="btn small" data-copy>Copy</button>
+      <p class="${r.emailed ? 'good' : 'warn'}" style="margin:8px 0 0">${r.emailed ? 'Emailed to them.' : `${esc(r.reason || 'Not emailed.')} Send it to them yourself.`} It is shown only once.</p>`;
+    box.querySelector('[data-copy]').onclick = () => navigator.clipboard.writeText(r.code).then(() => st('Code copied.', 'good'));
+    box.hidden = false;
+  };
+  async function load() {
+    const list = await api('/api/admin/users');
+    $('#peopleRows').innerHTML = list.map((u) => `
+      <tr data-email="${esc(u.email)}">
+        <td>${esc(u.email)}</td><td>${esc(u.name)}</td>
+        <td>${u.admin ? '<span class="badge completed">Admin</span>' : u.active ? '<span class="badge completed">Active</span>' : '<span class="badge error">Off</span>'}</td>
+        <td class="muted">${esc(when(u.lastLogin))}</td><td>${u.hasProfile ? '✓' : '—'}</td>
+        <td>${u.admin ? '<span class="muted">signs in by emailed code</span>' : `<div class="people-actions">
+          <button type="button" data-act="code">New code</button>
+          <button type="button" data-act="toggle">${u.active ? 'Turn off' : 'Turn on'}</button>
+          <button type="button" data-act="del" class="del">Delete</button></div>`}</td>
+      </tr>`).join('');
+    $('#peopleRows').querySelectorAll('button[data-act]').forEach((b) => b.addEventListener('click', async () => {
+      const email = b.closest('tr').dataset.email, path = `/api/admin/users/${encodeURIComponent(email)}`;
+      try {
+        if (b.dataset.act === 'code') {
+          if (!confirm(`Make a new login code for ${email}? Their old code stops working.`)) return;
+          showCode(email, await api(`${path}/code`, { method: 'POST', body: '{}' }));
+        } else if (b.dataset.act === 'toggle') {
+          const on = b.textContent === 'Turn on';
+          await api(path, { method: 'PATCH', body: JSON.stringify({ active: on }) });
+          st(`${email} turned ${on ? 'on' : 'off'}.`, 'good');
+        } else {
+          if (!confirm(`Delete ${email} and their saved profile?`)) return;
+          await api(path, { method: 'DELETE', body: '{}' });
+          st(`${email} deleted.`, 'good');
+        }
+        await load();
+      } catch (e) { st(e.message, 'bad'); }
+    }));
+  }
+  $('#openPeople').addEventListener('click', async () => {
+    $('#codeBox').hidden = true; st('');
+    try { await load(); dlg.showModal(); } catch (e) { alert(e.message); }
+  });
+  $('#addPerson').addEventListener('click', async () => {
+    const email = $('#newEmail').value.trim(), name = $('#newName').value.trim();
+    st('Adding…');
+    try {
+      const r = await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ email, name }) });
+      showCode(r.user.email, r); st('');
+      $('#newEmail').value = ''; $('#newName').value = '';
+      await load();
+    } catch (e) { st(e.message, 'bad'); }
+  });
+}
+
 async function init() {
+  try { ME = await api('/api/me'); } catch (e) {
+    if (e.status === 401) return showLogin();
+    throw e;
+  }
+  $('#app').hidden = false;
+  $('#userbar').hidden = false;
+  $('#whoami').textContent = ME.email;
+  $('#openPeople').hidden = !ME.admin;
+  $('#signOut').addEventListener('click', async () => { await api('/api/logout', { method: 'POST', body: '{}' }); location.reload(); });
+  if (ME.admin) initPeople();
   META = await api('/api/meta');
   const profile = createPerson($('#profilePerson'));
   const match = createPerson($('#matchPerson'));
@@ -452,9 +552,7 @@ async function init() {
 
   document.querySelectorAll('[data-role]').forEach((b) => b.addEventListener('click', () => setRole(b.dataset.role)));
   initBatch(profile);
-  // The default profile is kept in this browser only; the server stores nothing.
-  let saved = null;
-  try { saved = JSON.parse(localStorage.getItem('jp-profile') || 'null'); } catch { /* ignore */ }
+  const saved = await api('/api/profile');
   setRole(saved?.role || 'bride');
   if (saved) {
     profile.set(saved);
@@ -464,7 +562,7 @@ async function init() {
   $('#saveProfile').addEventListener('click', async () => {
     try {
       const p = profile.validate('Default profile');
-      localStorage.setItem('jp-profile', JSON.stringify({ ...p, role, updatedAt: new Date().toISOString() }));
+      await api('/api/profile', { method: 'PUT', body: JSON.stringify({ ...p, role }) });
       $('#savedState').textContent = 'Saved just now';
       $('#compareErr').textContent = '';
     } catch (e) { $('#compareErr').textContent = e.message; }

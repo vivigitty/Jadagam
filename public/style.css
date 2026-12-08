@@ -154,7 +154,8 @@ footer { text-align: center; color: var(--muted); font-size: 12.5px; padding: 20
 }
 
 /* AI settings */
-.settings-btn { position: absolute; top: 18px; right: 20px; padding: 7px 14px; font-size: 13px; }
+.userbar { position: absolute; top: 18px; right: 20px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; font-size: 13px; color: var(--muted); }
+.userbar .btn { padding: 7px 14px; font-size: 13px; }
 dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 0; width: min(560px, 94vw); background: var(--card); color: var(--ink); box-shadow: 0 30px 60px -20px rgba(60, 20, 10, .45); }
 dialog::backdrop { background: rgba(42, 26, 20, .45); }
 dialog form { padding: 22px 24px; }
@@ -173,7 +174,7 @@ dialog h2 { font-family: var(--serif); margin: 0 0 4px; color: var(--maroon); }
 .linkish { background: none; border: 0; color: var(--bad); cursor: pointer; font: inherit; font-size: 13px; padding: 0; text-decoration: underline; }
 .btn.small-primary { padding: 10px 22px; font-size: 14px; }
 .usage { color: var(--muted); font-size: 12.5px; }
-@media (max-width: 560px) { .providers { grid-template-columns: 1fr; } .settings-btn { position: static; margin-top: 12px; } }
+@media (max-width: 760px) { .providers { grid-template-columns: 1fr; } .userbar { position: static; justify-content: center; margin-top: 12px; } }
 
 /* batch (Excel list) */
 .batch { margin-top: 28px; border-top: 4px solid var(--ink); }
@@ -206,3 +207,16 @@ dialog h2 { font-family: var(--serif); margin: 0 0 4px; color: var(--maroon); }
 .batch-table td:nth-child(8) { min-width: 190px; }
 .batch-table td:nth-child(9) { min-width: 220px; font-size: 12.5px; }
 .batch-table td:nth-child(4) { max-width: 220px; overflow-wrap: anywhere; }
+
+/* sign in + people */
+.login { max-width: 420px; margin: 10px auto 60px; border-top: 4px solid var(--maroon); }
+.login h2 { font-family: var(--serif); margin: 0 0 12px; color: var(--maroon); }
+input[type=email] { font: inherit; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: #fff; color: var(--ink); min-height: 40px; width: 100%; }
+#peopleDlg { width: min(880px, 96vw); }
+.add-person { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 8px; margin-bottom: 8px; }
+.code-box { background: #fffaf0; border: 1.5px dashed var(--gold); border-radius: 10px; padding: 12px 14px; margin: 8px 0; font-size: 14px; }
+.code-box code { font: 600 20px ui-monospace, monospace; letter-spacing: .08em; color: var(--maroon); margin-right: 10px; }
+.people-actions { display: flex; gap: 6px; justify-content: flex-end; white-space: nowrap; }
+.people-actions button { font: 500 12.5px var(--sans); padding: 4px 9px; border-radius: 7px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+.people-actions button.del { color: var(--bad); }
+@media (max-width: 640px) { .add-person { grid-template-columns: 1fr; } }
