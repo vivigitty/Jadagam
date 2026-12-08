@@ -6,6 +6,7 @@ import { STARS, RASIS, rasiOf } from './src/stars.js';
 import { matchPorutham, PORUTHAMS } from './src/porutham.js';
 import { computeChart, zonedToUtc, offsetToUtc } from './src/astro.js';
 import { extractJadhagam, listModels, PROVIDERS } from './src/extract.js';
+import { runBatch } from './src/batch.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PROFILE_FILE = path.join(here, 'data', 'profile.json');
@@ -126,6 +127,12 @@ app.put('/api/profile', wrap(async (req, res) => {
 app.post('/api/match', wrap(async (req, res) => {
   const { bride, groom } = req.body || {};
   res.json(matchPorutham(bride, groom));
+}));
+
+app.post('/api/batch', wrap(async (req, res) => {
+  const { data, profile, role } = req.body || {};
+  if (!data) throw new Error('No file received.');
+  res.json(await runBatch(Buffer.from(data, 'base64'), { star: Number(profile?.star), pada: Number(profile?.pada) }, role));
 }));
 
 app.listen(PORT, () => console.log(`Jadhaga Porutham running at http://localhost:${PORT}`));

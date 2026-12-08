@@ -21,4 +21,10 @@ After each upload the app shows the model used and the input and output tokens i
   - **Birth details:** date, time and place. The place lookup uses Open-Meteo geocoding, which also gives the time zone, including historical offsets. The Moon's position comes from `astronomy-engine`, converted to sidereal with the Lahiri ayanamsa. This also gives the Lagnam and an indicative Chevvai dosham check.
   - **Upload jadhagam:** an image or PDF, read by the AI provider you chose in settings, with a fixed JSON output format (`src/extract.js`).
   - **Star & pada:** pick them directly.
+- **Match a list from Excel:** upload an `.xlsx` with a **Star - Padham** column (e.g. `UTTHIRAM -4`, `MOOLAM`). Every row is matched against the default profile (`src/batch.js`); common spellings are recognised (`src/starparse.js`). Each row gets a status:
+  - **Completed:** star and padham read.
+  - **Completed with Assumption:** star read, padham missing, so padham 1 is used. The Remarks column says so, and warns when the star spans two rasis.
+  - **Error:** blank, a link, an unknown star name (with a "did you mean" hint) or a padham outside 1–4.
+
+  The page shows an "All rows" table and one tab per matched profile. **Download results** gives the original workbook with Status, Remarks, star, padham, rasi, score, verdict and each porutham's score added as columns, plus one linked sheet per matched profile with the full breakdown.
 - **Compare** scores all ten poruthams (`src/porutham.js`) and gives the verdict from section 4: reject on Rajju or Vedha, otherwise check the five essentials. It also shows Nadi, Chevvai dosham and the special-star notes.

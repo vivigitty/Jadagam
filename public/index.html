@@ -90,6 +90,31 @@
     </div>
 
     <section id="results" class="results" hidden></section>
+
+    <section class="card batch" id="batchCard">
+      <div class="card-head">
+        <div>
+          <p class="label">Or match a list</p>
+          <h2>Match profiles from Excel</h2>
+        </div>
+      </div>
+      <p class="hint">Upload an <strong>.xlsx</strong> sheet with a <strong>Star - Padham</strong> column (for example <code>UTTHIRAM -4</code> or <code>MOOLAM</code>). Each row is matched against the default profile above.
+        A star with a padham is <b class="good">Completed</b>; a star without one uses padham 1 and is <b class="warn">Completed with Assumption</b>; a blank or unknown star is <b class="bad">Error</b>.</p>
+      <div class="batch-bar">
+        <label class="drop batch-drop">
+          <input type="file" id="batchFile" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+          <span class="drop-text" id="batchFileText"><strong>Choose an Excel file</strong><br /><small>.xlsx</small></span>
+        </label>
+        <button type="button" class="btn small" id="batchRun" disabled>Match list</button>
+        <button type="button" class="btn ghost" id="batchDownload" hidden>⬇ Download results (.xlsx)</button>
+      </div>
+      <p class="status" id="batchStatus" role="status"></p>
+      <div id="batchOut" hidden>
+        <div class="batch-counts" id="batchCounts"></div>
+        <div class="tabs batch-tabs" role="tablist" id="batchTabs"></div>
+        <div id="batchPanel"></div>
+      </div>
+    </section>
   </main>
 
   <footer>

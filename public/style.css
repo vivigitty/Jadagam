@@ -174,3 +174,35 @@ dialog h2 { font-family: var(--serif); margin: 0 0 4px; color: var(--maroon); }
 .btn.small-primary { padding: 10px 22px; font-size: 14px; }
 .usage { color: var(--muted); font-size: 12.5px; }
 @media (max-width: 560px) { .providers { grid-template-columns: 1fr; } .settings-btn { position: static; margin-top: 12px; } }
+
+/* batch (Excel list) */
+.batch { margin-top: 28px; border-top: 4px solid var(--ink); }
+.batch-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.batch-drop { flex: 1 1 260px; margin: 0; padding: 12px 16px; }
+.batch-counts { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 12px; }
+.pill { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; background: #fff; }
+.pill b { font-family: var(--serif); font-size: 15px; margin-right: 4px; }
+.st-completed { color: var(--good); } .st-assumed { color: var(--warn); } .st-error { color: var(--bad); }
+.batch-tabs { overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.batch-tabs button { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.batch-tabs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; }
+.dot.ok { background: var(--good); } .dot.warn { background: var(--warn); } .dot.reject { background: var(--bad); } .dot.err { background: var(--ink); }
+.batch-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.batch-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.batch-table th, .batch-table td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.batch-table th { background: var(--paper); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); position: sticky; top: 0; }
+.batch-table tr:last-child td { border-bottom: 0; }
+.batch-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.batch-table tbody tr[data-go] { cursor: pointer; }
+.batch-table tbody tr[data-go]:hover { background: #fffaf0; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.badge.completed { background: #e1f0e6; color: var(--good); }
+.badge.assumed { background: #fbefd6; color: var(--warn); }
+.badge.error { background: #f6d9d6; color: var(--bad); }
+.assume-note { background: #fbefd6; border: 1px solid #ecd39d; color: #6d4a0c; border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; font-size: 14px; }
+.batch-panel-results .summary { margin-top: 0; }
+.batch-table-wrap { max-height: 560px; overflow: auto; }
+.batch-table td:nth-child(2) { white-space: nowrap; }
+.batch-table td:nth-child(8) { min-width: 190px; }
+.batch-table td:nth-child(9) { min-width: 220px; font-size: 12.5px; }
+.batch-table td:nth-child(4) { max-width: 220px; overflow-wrap: anywhere; }

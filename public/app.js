@@ -287,8 +287,8 @@ function setRole(r) {
   $('#matchTitle').textContent = `${cap(other(r))} · ${other(r) === 'bride' ? 'பெண்' : 'ஆண்'}`;
 }
 
-function renderResults(m, bride, groom) {
-  const el = $('#results');
+/** Full porutham breakdown as HTML (used for the single match and for each Excel row). */
+function resultsHtml(m, bride, groom) {
   const pct = (m.total / m.max) * 100;
   const pips = (s) => `<span class="pips" aria-label="${fmtScore(s)} of 1"><i class="${s >= 1 ? 'full' : s > 0 ? 'half' : ''}"></i></span>`;
   const who = (p, x, label) => `
@@ -301,7 +301,7 @@ function renderResults(m, bride, groom) {
   const chev = (p, label) => p.chart?.chevvai ? `<li><b>${label}:</b> ${esc(p.chart.chevvai.text)}</li>` : '';
   const chevText = chev(bride, 'Bride') + chev(groom, 'Groom');
 
-  el.innerHTML = `
+  return `
     <div class="summary verdict-${m.verdict.level}">
       ${who(bride, m.bride, 'Bride')}
       <div class="ring" style="--p:${pct}">
@@ -342,8 +342,104 @@ function renderResults(m, bride, groom) {
       </div>
       ${m.advisories.length ? `<div class="extra-card"><h3>Also note</h3><ul>${m.advisories.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></div>` : ''}
     </div>`;
+}
+
+function renderResults(m, bride, groom) {
+  const el = $('#results');
+  el.innerHTML = resultsHtml(m, bride, groom);
   el.hidden = false;
   el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- Excel list ----------
+const STATUS_CLASS = { Completed: 'completed', 'Completed with Assumption': 'assumed', Error: 'error' };
+
+function initBatch(profile) {
+  const fileIn = $('#batchFile'), runBtn = $('#batchRun'), dlBtn = $('#batchDownload');
+  const st = (msg, kind = '') => { const e = $('#batchStatus'); e.textContent = msg; e.className = `status ${kind}`; };
+  let result = null, fileName = '', dlUrl = null;
+
+  fileIn.addEventListener('change', () => {
+    const f = fileIn.files[0];
+    runBtn.disabled = !f;
+    fileName = f ? f.name : '';
+    $('#batchFileText').innerHTML = f ? `<strong>${esc(f.name)}</strong><br /><small>${(f.size / 1024).toFixed(0)} KB · choose another</small>` : '<strong>Choose an Excel file</strong><br /><small>.xlsx</small>';
+  });
+
+  const tabLabel = (r) => esc(r.name || r.id || `Row ${r.row}`);
+  const dot = (r) => `<i class="dot ${r.match ? r.match.verdict.level : 'err'}"></i>`;
+
+  function showTab(i) {
+    $('#batchTabs').querySelectorAll('button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.i === String(i))));
+    const panel = $('#batchPanel');
+    if (i === 'all') {
+      panel.innerHTML = `
+        <div class="batch-table-wrap"><table class="batch-table">
+          <thead><tr><th>#</th><th>ID</th><th>Name</th><th>Star - Padham</th><th>Status</th><th>Star used</th><th>Score</th><th>Verdict</th><th>Remarks</th></tr></thead>
+          <tbody>${result.rows.map((r, k) => `
+            <tr ${r.match ? `data-go="${k}"` : ''}>
+              <td>${esc(r.sno || r.row)}</td><td>${esc(r.id)}</td><td>${esc(r.name)}</td><td>${esc(r.input) || '<span class="muted">blank</span>'}</td>
+              <td><span class="badge ${STATUS_CLASS[r.status]}">${esc(r.status)}</span></td>
+              <td>${r.match ? `${esc(r.match[other(role)].starName)} ${r.pada}` : '—'}</td>
+              <td class="num">${r.match ? `${fmtScore(r.match.total)}/10` : '—'}</td>
+              <td>${r.match ? `<span class="${{ ok: 'good', warn: 'warn', reject: 'bad' }[r.match.verdict.level]}">${esc(r.match.verdict.text)}</span>` : ''}</td>
+              <td class="muted">${esc(r.remark)}</td>
+            </tr>`).join('')}</tbody>
+        </table></div>`;
+      panel.querySelectorAll('tr[data-go]').forEach((tr) => tr.addEventListener('click', () => {
+        showTab(Number(tr.dataset.go));
+        $('#batchTabs').querySelector(`[data-i="${tr.dataset.go}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center' });
+      }));
+      return;
+    }
+    const r = result.rows[i];
+    const p = result.profile;
+    const them = { name: r.name || r.id };
+    const [bride, groom] = role === 'bride' ? [p, them] : [them, p];
+    panel.innerHTML = `
+      <p class="hint">${esc(r.id)}${r.id ? ' · ' : ''}Sheet input: <b>${esc(r.input)}</b> · <span class="badge ${STATUS_CLASS[r.status]}">${esc(r.status)}</span></p>
+      ${r.status === 'Completed with Assumption' ? `<p class="assume-note"><b>Assumption:</b> ${esc(r.remark)}</p>` : ''}
+      <div class="batch-panel-results">${resultsHtml(r.match, bride, groom)}</div>`;
+  }
+
+  runBtn.addEventListener('click', async () => {
+    const f = fileIn.files[0]; if (!f) return;
+    let p;
+    try { p = profile.validate(`Default profile (${role})`); } catch (e) { return st(`${e.message} The list is matched against it.`, 'bad'); }
+    if (f.size > 15 * 1024 * 1024) return st('File is too large (max 15 MB).', 'bad');
+    st('Matching the list…'); runBtn.disabled = true;
+    try {
+      const data = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(f); });
+      result = await api('/api/batch', { method: 'POST', body: JSON.stringify({ data, role, profile: { star: p.star, pada: p.pada } }) });
+      result.profile = p;
+      const s = result.summary;
+      $('#batchCounts').innerHTML = `
+        <span class="pill"><b>${s.total}</b>rows</span>
+        <span class="pill st-completed"><b>${s.completed}</b>Completed</span>
+        <span class="pill st-assumed"><b>${s.assumed}</b>Completed with Assumption</span>
+        <span class="pill st-error"><b>${s.errors}</b>Error</span>`;
+      const matched = result.rows.map((r, i) => [r, i]).filter(([r]) => r.match);
+      $('#batchTabs').innerHTML = `<button type="button" role="tab" data-i="all">All rows</button>` +
+        matched.map(([r, i]) => `<button type="button" role="tab" data-i="${i}" title="${esc(r.id)}">${dot(r)}${tabLabel(r)}${r.status === 'Completed with Assumption' ? ' *' : ''}</button>`).join('');
+      $('#batchTabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.i === 'all' ? 'all' : Number(b.dataset.i))));
+      showTab('all');
+      $('#batchOut').hidden = false;
+
+      if (dlUrl) URL.revokeObjectURL(dlUrl);
+      const bytes = Uint8Array.from(atob(result.file), (c) => c.charCodeAt(0));
+      dlUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+      dlBtn.hidden = false;
+      st(`Read column "${result.column}" on sheet "${result.sheet}". Tabs marked * used an assumed padham.`, s.errors ? 'warn' : 'good');
+    } catch (e) { st(e.message, 'bad'); }
+    finally { runBtn.disabled = false; }
+  });
+
+  dlBtn.addEventListener('click', () => {
+    if (!dlUrl) return;
+    const a = document.createElement('a');
+    a.href = dlUrl; a.download = fileName.replace(/\.xlsx$/i, '') + ' - porutham results.xlsx';
+    document.body.append(a); a.click(); a.remove();
+  });
 }
 
 async function init() {
@@ -353,6 +449,7 @@ async function init() {
   await initSettings();
 
   document.querySelectorAll('[data-role]').forEach((b) => b.addEventListener('click', () => setRole(b.dataset.role)));
+  initBatch(profile);
   const saved = await api('/api/profile');
   setRole(saved?.role || 'bride');
   if (saved) {
