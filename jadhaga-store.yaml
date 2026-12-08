@@ -1,4 +1,10 @@
 # Jadhaga Porutham data. Login codes are stored only as hashes.
 secret: 861ab0cc5a3bc5b104c5a57d4b504e05be28d2f0cf30e2b6ed2e1d4d4eb4267a
 settings: {}
-users: []
+users:
+  - email: vivek.harikrishnan@gmail.com
+    name: Admin
+    role: admin
+    active: true
+    version: 0
+    createdAt: 2026-12-08T09:13:03.049Z
