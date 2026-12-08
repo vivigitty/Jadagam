@@ -39,7 +39,7 @@ users:
     lastLogin: 2026-12-08T15:46:17.099Z
     profile:
       role: bride
-      name: Varsha Prakash
+      name: ""
       star: 1
       pada: 4
       method: manual
@@ -48,4 +48,4 @@ users:
         time: ""
         place: null
       chart: null
-      updatedAt: 2026-12-08T15:47:19.004Z
+      updatedAt: 2026-12-08T15:56:48.100Z
