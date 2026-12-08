@@ -9,3 +9,10 @@ users:
     version: 0
     createdAt: 2026-12-08T09:13:03.049Z
     lastLogin: 2026-12-08T09:31:21.715Z
+  - email: vivekemail0@gmail.com
+    name: vivtest
+    role: user
+    active: true
+    version: 0
+    codeHash: 4e5365b9cb677a7beab99320803feff3:1cfc2c6cef7098db5675270654f5cbfbfdbda718423984606c4386cc198c083c
+    createdAt: 2026-12-08T09:37:42.120Z
