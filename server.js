@@ -236,6 +236,7 @@ app.post('/api/models', wrap(async (req, res) => {
 }));
 
 app.post('/api/extract', wrap(async (req, res) => {
+  adminOnly(req); // AI is billed to the admin's key
   const { data, mediaType } = req.body || {};
   if (!data) throw new Error('No file received.');
   const ok = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];

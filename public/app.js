@@ -143,8 +143,10 @@ function createPerson(root) {
   starSel.addEventListener('change', () => { state.chart = null; renderExtra(); updateRasi(); });
   padaSel.addEventListener('change', updateRasi);
 
-  // tabs
+  // tabs. Reading a jadhagam needs AI, so only the admin sees that tab.
+  if (!ME?.admin) root.querySelector('[data-tab="upload"]').remove();
   const setTab = (tab) => {
+    if (!root.querySelector(`[data-tab="${tab}"]`)) tab = 'manual';
     state.method = tab;
     root.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
     root.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== tab; });

@@ -60,7 +60,7 @@ Render's free plan blocks outgoing SMTP, so send email with `BREVO_API_KEY` ther
 - **Default profile** (bride or groom) is saved per email with "Save as default" and loads at sign-in. Excel lists are processed in memory and returned as a download; results are not stored.
 - Each person can be entered three ways. All three end in a star and pada, which you can check and edit:
   - **Birth details:** date, time and place. The place lookup uses Open-Meteo geocoding, which also gives the time zone, including historical offsets. The Moon's position comes from `astronomy-engine`, converted to sidereal with the Lahiri ayanamsa. This also gives the Lagnam and an indicative Chevvai dosham check.
-  - **Upload jadhagam:** an image or PDF, read by the AI provider you chose in settings, with a fixed JSON output format (`src/extract.js`).
+  - **Upload jadhagam** (admin only, as it uses the admin's AI key): an image or PDF, read by the AI provider you chose in settings, with a fixed JSON output format (`src/extract.js`).
   - **Star & pada:** pick them directly.
 - **Match a list from Excel:** upload an `.xlsx` with a **Star - Padham** column (e.g. `UTTHIRAM -4`, `MOOLAM`). Every row is matched against the default profile (`src/batch.js`); common spellings are recognised (`src/starparse.js`). Each row gets a status:
   - **Completed:** star and padham read.
