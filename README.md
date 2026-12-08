@@ -23,7 +23,8 @@ ADMIN_EMAIL=you@example.com npm start
 ```
 
 - **Admin:** enter your email and a one-time code is emailed to you, valid for 10 minutes. If email is not set up, the code is printed in the server log instead.
-- **Everyone else:** in **👥 People** the admin adds an email and gets a login code (`XXXX-XXXX-XXXX`). It is emailed to the person if SMTP is set up, and always shown once so you can send it yourself. **New code** replaces it and signs them out. **Turn off** blocks them without deleting them.
+- **Everyone else:** in **👥 People** the admin adds an email and gets a login code (`XXXX-XXXX-XXXX`). It is emailed to the person if SMTP is set up, and always shown once so you can send it yourself. **New code** replaces it and signs them out. People can also click **Forgot code?** at sign-in to have a new code emailed to them (needs email set up). **Turn off** blocks them without deleting them.
+- Signing in keeps a person signed in on that browser for 180 days.
 - Each email keeps one **default profile**, which loads when they sign in. Only the admin can change AI settings.
 
 ### Settings (environment variables)

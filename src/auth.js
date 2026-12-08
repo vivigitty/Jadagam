@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 
 const scrypt = promisify(crypto.scrypt);
 const COOKIE = 'jp_session';
-const SESSION_DAYS = 30;
+const SESSION_DAYS = 180;
 const OTP_MINUTES = 10;
 const ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
 

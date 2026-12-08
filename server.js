@@ -68,6 +68,24 @@ app.post('/api/login/start', wrap(async (req, res) => {
 }));
 
 // Step 2: email + code.
+// "Forgot code?": email the person a fresh login code. The old code is replaced only once the email
+// has been sent, so a failed send never locks anyone out. At most one per address every 10 minutes.
+const lastForgot = new Map();
+app.post('/api/login/forgot', wrap(async (req, res) => {
+  const email = normEmail(req.body?.email);
+  const u = store.findUser(email);
+  if (!u || isAdmin(u)) throw new Error('Use the code you were given, or ask the admin.');
+  if (!u.active) throw new HttpError(403, 'Access for this email has been turned off. Please contact the admin.');
+  if (Date.now() - (lastForgot.get(email) || 0) < 10 * 60e3) throw new HttpError(429, 'A new code was sent a few minutes ago. Check your inbox and spam folder.');
+  lastForgot.set(email, Date.now());
+  const code = newLoginCode();
+  const sent = await codeMail(u, code, appUrl(req), false);
+  if (!sent.emailed) throw new Error('A new code could not be emailed right now. Please ask the admin for one.');
+  const hash = await hashCode(code);
+  await store.update(() => { u.codeHash = hash; u.version = (u.version || 0) + 1; });
+  res.json({ ok: true });
+}));
+
 app.post('/api/login', wrap(async (req, res) => {
   const email = normEmail(req.body?.email), code = String(req.body?.code || '');
   const keys = [`ip:${req.ip}`, `em:${email}`];

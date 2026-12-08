@@ -461,6 +461,7 @@ function showLogin() {
       const r = await api('/api/login/start', { method: 'POST', body: JSON.stringify({ email }) });
       $('#loginCodeHint').textContent = r.emailed ? `We emailed a sign-in code to ${email}. It works for 10 minutes.`
         : r.note || `Enter the login code the admin gave you for ${email}. No new code is sent; check the invitation email.`;
+      $('#loginForgot').hidden = !!r.emailed || !!r.note; // the admin gets a fresh code each time anyway
       $('#loginEmailForm').hidden = true; $('#loginCodeForm').hidden = false; $('#loginCode').value = ''; $('#loginCode').focus();
       st('');
     } catch (err) { st(err.message, 'bad'); }
@@ -471,6 +472,14 @@ function showLogin() {
     try {
       await api('/api/login', { method: 'POST', body: JSON.stringify({ email, code: $('#loginCode').value }) });
       location.reload();
+    } catch (err) { st(err.message, 'bad'); }
+  });
+  $('#loginForgot').addEventListener('click', async () => {
+    if (!confirm(`Email a new login code to ${email}? Your old code will stop working.`)) return;
+    st('Sending a new code…');
+    try {
+      await api('/api/login/forgot', { method: 'POST', body: JSON.stringify({ email }) });
+      st(`A new code was emailed to ${email}. Check your spam folder too.`, 'good');
     } catch (err) { st(err.message, 'bad'); }
   });
   $('#loginBack').addEventListener('click', () => { $('#loginEmailForm').hidden = false; $('#loginCodeForm').hidden = true; st(''); });
