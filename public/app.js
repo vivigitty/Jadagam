@@ -460,7 +460,7 @@ function showLogin() {
     try {
       const r = await api('/api/login/start', { method: 'POST', body: JSON.stringify({ email }) });
       $('#loginCodeHint').textContent = r.emailed ? `We emailed a sign-in code to ${email}. It works for 10 minutes.`
-        : r.note || `Enter the login code you were given for ${email}.`;
+        : r.note || `Enter the login code the admin gave you for ${email}. No new code is sent; check the invitation email.`;
       $('#loginEmailForm').hidden = true; $('#loginCodeForm').hidden = false; $('#loginCode').value = ''; $('#loginCode').focus();
       st('');
     } catch (err) { st(err.message, 'bad'); }

@@ -52,7 +52,12 @@ const appUrl = (req) => process.env.APP_URL || `${req.protocol}://${req.get('hos
 app.post('/api/login/start', wrap(async (req, res) => {
   const email = normEmail(req.body?.email);
   if (!validEmail(email)) throw new Error('Enter a valid email address.');
-  if (email !== adminEmail()) return res.json({ emailed: false });
+  if (email !== adminEmail()) {
+    const u = store.findUser(email);
+    if (!u) throw new HttpError(403, 'This email has not been invited. Access is by invitation only; please ask the admin to add you.');
+    if (!u.active) throw new HttpError(403, 'Access for this email has been turned off. Please contact the admin.');
+    return res.json({ emailed: false });
+  }
   if (blocked(`otp:${email}`)) throw new HttpError(429, 'Too many codes requested. Try again in 15 minutes.');
   noteFail(`otp:${email}`); // counts requests, so codes cannot be requested endlessly
   const code = await issueOtp(email);
