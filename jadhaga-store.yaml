@@ -49,3 +49,10 @@ users:
         place: null
       chart: null
       updatedAt: 2026-12-08T15:56:48.100Z
+  - email: vaidy1969@gmail.com
+    name: Ambi
+    role: user
+    active: true
+    version: 0
+    codeHash: 4da2bf2d113d79ae38415f1c83cb8f3c:0ca34f45c86bf29b86983d46ab0b1164cfa6ffa860efd304d148b541435f281b
+    createdAt: 2026-12-10T16:01:24.968Z
